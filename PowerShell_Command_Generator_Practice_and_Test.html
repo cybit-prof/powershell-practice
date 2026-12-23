@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!--Created by Stan Pieklo and Claude AI Sonet 5.5 on 12/22/26 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PowerShell Command Generator, Practice and Test</title>
+<meta name="claude:search" content="A PowerShell command learning tool with four tabs, including a Paths tab that explains absolute and relative paths with a path resolver. Generate builds a ready-to-copy cmdlet from a few options, including network tasks such as ping, trace route and ARP and system checks for disk space, memory and folder size, and explains every part, including pipelines and -WhatIf previews. Practice gives typing challenges with hints. Build is a scored 10-question test with streak bonuses and a saved best score. Dark navy header band. Similar to a cmdlet builder, cheat sheet or quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#17212b;--mute:#5b6875;--line:#d3dae1;--accent:#0b6b5f;--accent-ink:#fff;--term:#14212c;--term-ink:#e4edf3;--t1:#7fd6c4;--t2:#f2c879;--t3:#9cc2ff;--t4:#f29fb3;--t5:#c3e88d;--warn-bg:#fff1e0;--warn-ink:#8a3b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--panel:#18222b;--ink:#e6edf2;--mute:#93a3b0;--line:#2b3946;--accent:#5fd0bb;--accent-ink:#06211c;--term:#0a1117;--warn-bg:#3a2810;--warn-ink:#ffc588;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171d;--panel:#18222b;--ink:#e6edf2;--mute:#93a3b0;--line:#2b3946;--accent:#5fd0bb;--accent-ink:#06211c;--term:#0a1117;--warn-bg:#3a2810;--warn-ink:#ffc588;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono,code,input,select{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+header{background:#14213d;color:#fff;padding:28px max(20px,calc((100% - 1080px)/2)) 18px;margin:0}
+header h1{color:#fff}
+header p{color:#c9d3e6!important}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;max-width:60ch}
+main{max-width:1120px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+nav{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start}
+nav input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:.85rem;margin-bottom:8px}
+.cat{font-weight:700;font-size:.85rem;color:var(--mute);margin:12px 4px 4px}
+.tool{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:7px 10px;border-radius:6px;font:inherit;font-size:.95rem;cursor:pointer}
+.tool:hover{background:var(--bg)}
+.tool[aria-current=true]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.toollist{display:flex;flex-wrap:wrap;gap:4px}.cat{width:100%}.tool{width:auto;border:1px solid var(--line)}}
+section.work{min-width:0}
+.out{background:var(--term);color:var(--term-ink);border-radius:10px;padding:16px}
+.cmd{font-size:1rem;line-height:1.7;word-break:break-word;margin:0 0 12px;white-space:pre-wrap}
+.cmd .p0{color:var(--t1)}.cmd .p1{color:var(--t2)}.cmd .p2{color:var(--t3)}.cmd .p3{color:var(--t4)}.cmd .p4{color:var(--t5)}
+.cmd .ps{opacity:.6;user-select:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.copy{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.sudo{display:flex;gap:6px;align-items:center;font-size:.9rem;color:#b9c8d3}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
+.card h2{font-size:1.2rem;margin:0 0 2px}
+.card .d{color:var(--mute);margin:0 0 14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600}
+label.f input[type=text],label.f select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:.9rem;width:100%}
+.fnote{font-weight:400;font-size:.82rem;color:var(--mute)}
+label.f.off input{opacity:.5}
+label.f.off .fnote{color:var(--warn-ink);font-weight:600}
+label.c{display:flex;gap:8px;align-items:center;font-size:.92rem;padding:4px 0}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.legend li{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:12px;align-items:baseline}
+.legend code{padding:2px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line);font-size:.85rem;word-break:break-all}
+@media (max-width:520px){.legend li{grid-template-columns:1fr;gap:2px}}
+.empty{color:var(--mute);font-size:.9rem}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:8px 18px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#practice{display:block;max-width:760px}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pnav button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.pnav button.done{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pnav button[aria-current=true]{outline:2px solid var(--ink);outline-offset:2px}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.pq{font-size:1.35rem;line-height:1.3;margin:10px 0 16px}
+.term{display:flex;gap:8px;align-items:center;background:var(--term);border-radius:8px;padding:6px 6px 6px 14px}
+.term span{color:var(--t1);font-family:"JetBrains Mono",ui-monospace,monospace}
+.term input{flex:1;min-width:0;background:none;border:0;color:var(--term-ink);font-size:1rem;padding:8px 4px}
+.term input:focus-visible{outline:none}
+.term:focus-within{outline:2px solid var(--accent)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:7px 14px;border-radius:6px;cursor:pointer}
+.acts button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.fb{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line)}
+.fb.ok{border-left-color:var(--accent)}
+.fb.no{border-left-color:#d97a1c}
+.fb code{word-break:break-all}
+#quiz{display:block;max-width:760px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.9rem}
+.stats b{color:var(--ink)}
+.tray{min-height:54px;background:var(--term);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92rem;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tray .chip{background:var(--bg)}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--accent);border-width:2px;font-weight:700}
+.opt.wrong{border-color:#d97a1c;border-width:2px}
+.big{font-size:3.4rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.brk div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--mute);font-size:.88rem}
+.brk b{display:block;color:var(--ink);font-size:1.2rem}
+.miss{margin:8px 0 0;padding-left:18px}
+.miss li{margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.home,.rst{font:inherit;font-size:.9rem;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer}
+.rst:hover{border-color:#d97a1c}
+.ov{position:fixed;inset:0;background:rgba(5,10,15,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dlg{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px;max-width:420px;width:100%;border:1px solid var(--line)}
+.dlg h2{margin:0 0 8px;font-size:1.25rem}
+.dlg p{margin:0 0 18px;color:var(--mute)}
+.dlg .acts{margin:0;justify-content:flex-end}
+.dlg .acts button.danger{background:#c4501b;border-color:#c4501b;color:#fff;font-weight:700}
+.grp{display:flex;gap:8px}
+.home{cursor:pointer}
+.dlg .acts a.go{font:inherit;font-weight:700;padding:7px 14px;border-radius:6px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border:1px solid var(--accent)}
+#paths{display:block;max-width:760px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:6px}
+.two>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+pre.tree{background:var(--term);color:var(--term-ink);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:10px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a class="home" id="home" href="https://cybit-prof.github.io" target="_blank" rel="noopener">Home</a><span class="grp"><button type="button" class="home" id="theme" aria-pressed="false">Dark mode</button><button type="button" class="rst" id="reset">Reset</button></span></div>
+<h1>Generate, practice and test PowerShell commands</h1>
+<p>Build a ready-to-run command from a few options and see what every part does. Then type commands from scratch in practice challenges, and take a scored test to check what you remember.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-build" aria-selected="true">Generate</button><button type="button" role="tab" id="tab-paths" aria-selected="false">Paths</button><button type="button" role="tab" id="tab-practice" aria-selected="false">Practice</button><button type="button" role="tab" id="tab-quiz" aria-selected="false">Build</button></div>
+</header>
+<main id="build">
+<nav aria-label="Tasks"><input type="search" id="q" placeholder="Search tasks" aria-label="Search tasks"><div id="list" class="toollist"></div></nav>
+<section class="work">
+<div class="out">
+<pre class="cmd mono" id="cmd" aria-live="polite"></pre>
+<div class="bar"><button class="copy" id="copy" type="button">Copy command</button><label class="sudo" hidden><input type="checkbox" id="sudo"></label></div>
+</div>
+<div id="warn"></div>
+<div class="card"><h2 id="title"></h2><p class="d" id="desc"></p><div class="fields" id="fields"></div></div>
+<div class="card"><h2>What each part does</h2><ul class="legend" id="legend"></ul></div>
+</section>
+</main>
+<main id="practice" hidden><div id="pbox"></div></main>
+<main id="quiz" hidden><div id="qbox"></div></main>
+<main id="paths" hidden><div id="pathbox"></div></main>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Reset everything?</h2><p>This clears your practice progress, your best test score, any test in progress, and the options you set in the generator. It cannot be undone.</p><div class="acts"><button type="button" id="rc">Cancel</button><button type="button" class="danger" id="rok">Reset everything</button></div></div></div>
+<div class="ov" id="ov2" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt2"><h2 id="dt2">Leave this page?</h2><p>You are about to go to cybit-prof.github.io, which opens in a new tab. Your progress here stays saved in this browser, but anything you were halfway through typing is not kept.</p><div class="acts"><button type="button" id="hc">Stay here</button><a class="go" id="hgo" href="https://cybit-prof.github.io" target="_blank" rel="noopener">Go to home</a></div></div></div>
+<script>
+const q=s=>/^[\w@%+=:,.\\\/~*?\[\]-]+$/.test(s)?s:"'"+s.replace(/'/g,"''")+"'";
+const pq=q;
+const pv=(o,p,val,n)=>o.push([p+' '+q(val),n]);
+const sw=(o,c,t,n)=>{if(c)o.push([t,n])};
+const T=(id,label,ph,def)=>({id,label,t:'text',ph:ph||'',def:def||''});
+const S=(id,label,opts,def)=>({id,label,t:'select',opts,def:def||opts[0][0]});
+const C=(id,label,def)=>({id,label,t:'check',def:!!def});
+const WI='Shows what would happen without doing it.';
+const G=[
+{id:'cd',cat:'Files',name:'Change location',desc:'Move around the filesystem. The cmdlet is Set-Location; cd, sl and chdir are aliases. The Paths tab explains absolute and relative paths.',fields:[S('t','Go to',[['path','A path I type'],['home','My home folder'],['parent','Up one level'],['up2','Up two levels'],['drive','The root of the current drive'],['prev','The previous location (PowerShell 7)']]),Object.assign(T('p','Path','C:\\Users\\alice\\Documents','C:\\Users\\alice\\Documents'),{note:'Needs Go to set to \u201cA path I type\u201d. The other Go to options ignore this box.',when:v=>v.t==='path'}),C('l','List the folder afterwards (; Get-ChildItem)')],
+build:v=>{const o=[['Set-Location','Changes the current location. Aliases: cd, sl, chdir.']];const t=v.t;if(t==='path'){const p=v.p||'.';o.push([pq(p),/^[A-Za-z]:/.test(p)?'An absolute path: it starts with a drive letter, so it works from anywhere.':/^[\\\/]{2}/.test(p)?'An absolute network path: it starts with two slashes and a server name.':/^[\\\/]/.test(p)?'A rooted path: it starts at the root of the current drive.':p[0]==='~'?'A path that starts at your home folder (~). It also works from anywhere.':'A relative path: it starts from the folder you are in now.'])}else if(t==='home')o.push(['~','Your home folder, such as C:\\Users\\alice. Plain cd with nothing after it does the same in PowerShell 7.']);else if(t==='parent')o.push(['..','The parent folder, one level up.']);else if(t==='up2')o.push(['..\\..','Two levels up. Each .. climbs one folder.']);else if(t==='drive')o.push(['\\','The root of the current drive, such as C:\\.']);else o.push(['-','The previous location. Works in PowerShell 7 and later.']);if(v.l){o.push([';','Runs the next command after this one.']);o.push(['Get-ChildItem','Lists the folder you landed in. Alias: ls.'])}return o}},
+{id:'gci',cat:'Files',name:'List files',desc:'Show what is in a folder. The cmdlet is Get-ChildItem; ls and dir are aliases.',fields:[T('p','Path','.','.'),T('f','Filter (optional)','*.txt'),S('t','Show',[['','Files and folders'],['-File','Files only'],['-Directory','Folders only']]),C('r','Include subfolders',1),C('h','Include hidden items')],
+build:v=>{const o=[['Get-ChildItem','Lists items in a location. Aliases: gci, ls, dir.']];pv(o,'-Path',v.p||'.','The folder to look in.');if(v.f)pv(o,'-Filter',v.f,'Keeps only names that match this wildcard.');if(v.t)o.push([v.t,v.t==='-File'?'Files only.':'Folders only.']);sw(o,v.r,'-Recurse','Also looks inside subfolders.');sw(o,v.h,'-Force','Includes hidden and system items.');return o}},
+{id:'cp',cat:'Files',name:'Copy files',desc:'Copy a file or folder. The cmdlet is Copy-Item; cp and copy are aliases.',fields:[T('s','Source','report.txt'),T('d','Destination','Backup'),C('r','Copy folder contents too'),C('f','Overwrite existing files'),C('wi','Preview only (-WhatIf)')],
+build:v=>{const o=[['Copy-Item','Copies files and folders. Aliases: cp, copy.']];pv(o,'-Path',v.s||'SOURCE','What to copy.');pv(o,'-Destination',v.d||'DEST','Where it goes.');sw(o,v.r,'-Recurse','Copies folder contents too.');sw(o,v.f,'-Force','Overwrites files that already exist.');sw(o,v.wi,'-WhatIf',WI);return o}},
+{id:'mv',cat:'Files',name:'Move files',desc:'Move a file or folder, or rename it by moving. The cmdlet is Move-Item; mv and move are aliases.',fields:[T('s','Source','report.txt'),T('d','Destination','Archive\\report-2026.txt'),C('f','Overwrite existing files'),C('wi','Preview only (-WhatIf)')],
+build:v=>{const o=[['Move-Item','Moves files and folders. Aliases: mv, move.']];pv(o,'-Path',v.s||'SOURCE','What to move.');pv(o,'-Destination',v.d||'DEST','The new location or name.');sw(o,v.f,'-Force','Overwrites files that already exist.');sw(o,v.wi,'-WhatIf',WI);return o}},
+{id:'new',cat:'Files',name:'Create a file or folder',desc:'Make a new empty file or folder. The cmdlet is New-Item.',fields:[S('t','Type',[['File','File'],['Directory','Folder']]),T('p','Inside this folder','.','.'),T('n','Name','notes.txt'),T('c','Starting text (files only, optional)','')],
+build:v=>{const o=[['New-Item','Creates a new item.']];pv(o,'-ItemType',v.t,'File or Directory.');pv(o,'-Path',v.p||'.','The folder to create it in.');pv(o,'-Name',v.n||'NAME','The new name.');if(v.c&&v.t==='File')pv(o,'-Value',v.c,'Text to put in the new file.');return o}},
+{id:'rm',cat:'Files',name:'Delete files',desc:'Remove files or folders. The cmdlet is Remove-Item; rm and del are aliases.',warn_if:v=>v.wi?'':'Without -WhatIf, items are deleted immediately. They do not go to the Recycle Bin.',fields:[T('p','File or folder','Temp'),C('r','Delete folder contents too'),C('f','Include hidden and read-only items'),C('wi','Preview only (-WhatIf)',1)],
+build:v=>{const o=[['Remove-Item','Deletes items. Aliases: rm, del, ri.']];pv(o,'-Path',v.p||'TARGET','What to delete.');sw(o,v.r,'-Recurse','Deletes everything inside a folder without asking.');sw(o,v.f,'-Force','Also removes hidden and read-only items.');sw(o,v.wi,'-WhatIf','Shows what would be deleted but deletes nothing.');return o}},
+{id:'ren',cat:'Files',name:'Rename a file',desc:'Give a file or folder a new name. The cmdlet is Rename-Item; ren is an alias.',fields:[T('p','Current path','old.txt'),T('n','New name','new.txt'),C('wi','Preview only (-WhatIf)')],
+build:v=>{const o=[['Rename-Item','Renames an item. Alias: ren.']];pv(o,'-Path',v.p||'PATH','The item to rename.');pv(o,'-NewName',v.n||'NEWNAME','The new name only, not a full path.');sw(o,v.wi,'-WhatIf',WI);return o}},
+{id:'sls',cat:'Search',name:'Search inside files',desc:'Find lines that contain text or a pattern. The cmdlet is Select-String; sls is an alias (like grep).',fields:[T('pat','Search for','error'),T('p','In file(s)','*.log','*.log'),C('sm','Plain text, not a regex (-SimpleMatch)'),C('cs','Match upper and lower case exactly'),T('ctx','Lines of context (optional)','')],
+build:v=>{const o=[['Select-String','Searches text. Alias: sls.']];pv(o,'-Path',v.p||'.','Files to search. Wildcards work.');pv(o,'-Pattern',v.pat||'PATTERN','The text or regex to find.');sw(o,v.sm,'-SimpleMatch','Treats the pattern as plain text.');sw(o,v.cs,'-CaseSensitive','Matches case exactly. The default ignores case.');if(v.ctx)pv(o,'-Context',v.ctx,'Lines to show before and after each match.');return o}},
+{id:'big',cat:'Search',name:'Find large files',desc:'List files bigger than a size, including subfolders. Uses Get-ChildItem and Where-Object.',fields:[T('p','Search in','C:\\Data','.'),T('n','Larger than','100','100'),S('u','Unit',[['KB','KB'],['MB','MB'],['GB','GB']],'MB')],
+build:v=>{const o=[['Get-ChildItem','Lists items in a location.']];pv(o,'-Path',v.p||'.','Where to start.');o.push(['-Recurse','Includes subfolders.']);o.push(['-File','Files only.']);o.push(['|','Passes the files to the next command.']);o.push(['Where-Object','Keeps only items that pass a test. Alias: where.']);o.push(['{ $_.Length -gt '+(v.n||100)+v.u+' }','$_ is the current file, .Length is its size in bytes, -gt means greater than, and '+(v.n||100)+v.u+' is a size.']);return o}},
+{id:'gc',cat:'Content',name:'Read a file',desc:'Show a file, its first lines, or its last lines. The cmdlet is Get-Content; cat is an alias.',fields:[T('p','File','server.log'),S('m','Show',[['','Everything'],['first','Only the first lines'],['last','Only the last lines']]),T('n','How many lines','10','10'),C('w','Keep watching for new lines (-Wait)')],
+build:v=>{const o=[['Get-Content','Reads a file. Aliases: gc, cat, type.']];pv(o,'-Path',v.p||'FILE','The file to read.');if(v.m==='first')pv(o,'-TotalCount',v.n||10,'Stops after this many lines. Like head.');if(v.m==='last')pv(o,'-Tail',v.n||10,'Shows only this many lines from the end. Like tail.');sw(o,v.w,'-Wait','Keeps the file open and prints new lines as they appear.');return o}},
+{id:'sc',cat:'Content',name:'Write text to a file',desc:'Replace a file with text, or add text to the end. The cmdlets are Set-Content and Add-Content.',fields:[S('a','Action',[['Set-Content','Write (replaces the file)'],['Add-Content','Add to the end']]),T('p','File','notes.txt'),T('v','Text','Hello from PowerShell')],
+build:v=>{const o=[[v.a,v.a==='Set-Content'?'Replaces the file contents.':'Appends to the file, creating it if needed.']];pv(o,'-Path',v.p||'FILE','The file to write.');pv(o,'-Value',v.v||'TEXT','The text to write.');return o}},
+{id:'gp',cat:'Processes',name:'List processes',desc:'See running programs, sorted and trimmed. Uses Get-Process, Sort-Object and Select-Object.',fields:[T('n','Name (optional)',''),S('s','Sort by',[['','Do not sort'],['CPU','CPU time'],['WorkingSet','Memory use'],['Name','Name']],'CPU'),T('top','Show only the top N (optional)','5','5')],
+build:v=>{const o=[['Get-Process','Lists running processes. Aliases: gps, ps.']];if(v.n)pv(o,'-Name',v.n,'Only processes with this name.');if(v.s){o.push(['|','Passes the results on.']);o.push(['Sort-Object','Sorts the results.']);pv(o,'-Property',v.s,'The property to sort by.');if(v.s!=='Name')o.push(['-Descending','Largest first.'])}if(v.top){o.push(['|','Passes the results on.']);o.push(['Select-Object','Picks parts of the results.']);pv(o,'-First',v.top,'Keeps only this many.')}return o}},
+{id:'stp',cat:'Processes',name:'Stop a process',desc:'End a program by name or ID. The cmdlet is Stop-Process; kill is an alias.',fields:[S('by','It is a',[['-Name','Name'],['-Id','Process ID']]),T('t','Name or ID','notepad'),C('f','Force (-Force)'),C('wi','Preview only (-WhatIf)',1)],
+build:v=>{const o=[['Stop-Process','Ends processes. Alias: kill.']];pv(o,v.by,v.t||'TARGET',v.by==='-Id'?'The process ID.':'The process name, without .exe.');sw(o,v.f,'-Force','Ends it without asking.');sw(o,v.wi,'-WhatIf','Shows what would be stopped but stops nothing.');return o}},
+{id:'svc',cat:'Processes',name:'Manage a service',desc:'Check, start, stop or restart a Windows service.',fields:[S('a','Action',[['Get-Service','Show status'],['Start-Service','Start'],['Stop-Service','Stop'],['Restart-Service','Restart']]),T('n','Service name','Spooler'),C('wi','Preview only (-WhatIf, not for Get-Service)')],
+build:v=>{const N={'Get-Service':'Shows service status.','Start-Service':'Starts the service.','Stop-Service':'Stops the service.','Restart-Service':'Stops then starts the service.'};const o=[[v.a,N[v.a]]];pv(o,'-Name',v.n||'NAME','The service name.');if(v.a!=='Get-Service')sw(o,v.wi,'-WhatIf',WI);return o}},
+{id:'disk',cat:'System',name:'Check disk space',desc:'See how big each drive is and how much space is free. Get-Volume and Get-CimInstance are Windows tools; Get-PSDrive works on any system.',fields:[S('c','Use',[['Get-Volume','Get-Volume (volumes, Windows)'],['Get-PSDrive','Get-PSDrive (works everywhere)'],['cim','Get-CimInstance Win32_LogicalDisk (can query remote computers)']]),T('d','Drive letter (optional)','C'),C('gb','Show sizes in GB',1),Object.assign(T('cn','Remote computer (optional)',''),{note:'Only used with Get-CimInstance.',when:v=>v.c==='cim'})],
+build:v=>{const d=(v.d||'').replace(/[:\\\/\s]/g,'').toUpperCase();let o;
+if(v.c==='Get-Volume'){o=[['Get-Volume','Lists volumes with their size, free space and health. Windows only.']];if(d)pv(o,'-DriveLetter',d,'Only this drive.');else{o.push(['|','Passes the volumes on.']);o.push(['Where-Object DriveLetter','Skips volumes without a drive letter, such as recovery partitions.'])}
+ if(v.gb){o.push(['|','Passes the volumes on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["DriveLetter, FileSystemLabel, @{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}, @{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}}","The drive letter and label, plus two calculated columns. Size and SizeRemaining are in bytes; dividing by 1GB and rounding gives GB."])}return o}
+if(v.c==='Get-PSDrive'){o=[['Get-PSDrive','Lists drives with Used and Free space. Works in PowerShell on Windows, Linux and macOS.']];if(d)pv(o,'-Name',d,'The drive letter, without the colon.');pv(o,'-PSProvider','FileSystem','Disk drives only, not the registry or variable drives.');
+ if(v.gb){o.push(['|','Passes the drives on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["Name, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}","The drive name, plus used and free space converted from bytes to GB."])}return o}
+o=[['Get-CimInstance','Reads system information from Windows (CIM, the successor to WMI).'],['Win32_LogicalDisk','The class that describes drives.']];
+o.push([d?"-Filter \"DeviceID='"+d+":'\"":'-Filter "DriveType=3"',d?'Only drive '+d+':.':'Local hard disks only (type 3). Leaves out DVD and network drives.']);
+if(v.cn)pv(o,'-ComputerName',v.cn,'Asks this remote computer instead of your own. Needs remote management (WinRM) to be enabled there.');
+if(v.gb){o.push(['|','Passes the drives on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["DeviceID, @{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}, @{n='FreeGB';e={[math]::Round($_.FreeSpace/1GB,1)}}","The drive letter, plus size and free space converted from bytes to GB."])}return o}},
+{id:'mem',cat:'System',name:'Check memory',desc:'See total and free RAM, the installed memory sticks, or which programs use the most memory. There is no single memory cmdlet, so these combine a few.',fields:[S('c','Show',[['free','Total and free RAM'],['sticks','Installed memory sticks'],['top','Programs using the most memory'],['counter','Live available memory (Get-Counter)']]),Object.assign(T('n','How many programs','5','5'),{note:'Only used with \u201cPrograms using the most memory\u201d.',when:v=>v.c==='top'}),C('live','Keep updating every 2 seconds (live memory only)'),Object.assign(T('cn','Remote computer (optional)',''),{note:'Only used with \u201cTotal and free RAM\u201d and \u201cInstalled memory sticks\u201d.',when:v=>v.c==='free'||v.c==='sticks'})],
+warn_if:v=>v.c==='counter'?('Counter names follow the Windows display language; on a non-English system the path is different.'+(v.live?' Press Ctrl+C to stop the live updates.':'')):'',
+build:v=>{let o;
+if(v.c==='free'){o=[['Get-CimInstance','Reads system information from Windows (CIM).'],['Win32_OperatingSystem','The class with operating system details, including memory.']];if(v.cn)pv(o,'-ComputerName',v.cn,'Asks this remote computer instead of your own.');o.push(['|','Passes the result on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["@{n='TotalGB';e={[math]::Round($_.TotalVisibleMemorySize/1MB,1)}}, @{n='FreeGB';e={[math]::Round($_.FreePhysicalMemory/1MB,1)}}","Total and free RAM. Both values are in KB, so dividing by 1MB gives GB."]);return o}
+if(v.c==='sticks'){o=[['Get-CimInstance','Reads system information from Windows (CIM).'],['Win32_PhysicalMemory','The class for installed memory modules, one entry per stick.']];if(v.cn)pv(o,'-ComputerName',v.cn,'Asks this remote computer instead of your own.');o.push(['|','Passes the sticks on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["BankLabel, Manufacturer, Speed, @{n='GB';e={$_.Capacity/1GB}}","The slot, maker, speed in MT/s, and capacity converted from bytes to GB."]);return o}
+if(v.c==='top'){o=[['Get-Process','Lists running processes.'],['|','Passes them on.'],['Sort-Object','Sorts the results.']];pv(o,'-Property','WorkingSet','Sorts by memory in use (the working set, in bytes).');o.push(['-Descending','Largest first.']);o.push(['|','Passes them on.']);o.push(['Select-Object','Picks rows and columns.']);pv(o,'-First',v.n||5,'Keeps only this many.');o.push(["Name, Id, @{n='MemoryMB';e={[math]::Round($_.WorkingSet/1MB)}}","The program name, its process ID, and memory converted from bytes to MB."]);return o}
+o=[['Get-Counter','Reads Windows performance counters.']];pv(o,'-Counter','\\Memory\\Available MBytes','The counter for memory that is free for programs to use, in MB.');if(v.live){pv(o,'-SampleInterval',2,'Takes a reading every 2 seconds.');o.push(['-Continuous','Keeps reading until you press Ctrl+C.'])}return o}},
+{id:'fsize',cat:'System',name:'Folder size',desc:'Add up the size of every file in a folder, or list its subfolders by size. Uses Get-ChildItem and Measure-Object.',fields:[T('p','Folder','C:\\Users\\alice\\Downloads','.'),S('u','Show in',[['MB','MB'],['GB','GB']]),C('sub','List each subfolder separately, biggest first'),C('h','Include hidden files',1),C('q','Hide access-denied errors')],
+warn_if:v=>'Big folders can take a while, because every file is read.'+(v.q?'':' Files you are not allowed to read show an error and are left out of the total.'),
+build:v=>{const u=v.u,p=v.p||'.',F=v.h?' -Force':'',E=v.q?' -ErrorAction SilentlyContinue':'';let o;
+if(!v.sub){o=[['Get-ChildItem','Lists items in a location.']];pv(o,'-Path',p,'The folder to measure.');o.push(['-Recurse','Includes every subfolder.']);o.push(['-File','Counts files only.']);sw(o,v.h,'-Force','Includes hidden and system files.');sw(o,v.q,'-ErrorAction SilentlyContinue','Skips files you cannot read without printing errors.');
+ o.push(['|','Passes the files on.']);o.push(['Measure-Object','Counts and adds up values.']);pv(o,'-Property','Length','Adds up each file\u2019s size in bytes.');o.push(['-Sum','Asks for the total.']);o.push(['|','Passes the total on.']);o.push(['Select-Object','Picks the columns to show.']);o.push(["Count, @{n='Size"+u+"';e={[math]::Round($_.Sum/1"+u+",2)}}","How many files, and the total converted from bytes to "+u+"."]);return o}
+o=[['Get-ChildItem','Lists items in a location.']];pv(o,'-Path',p,'The folder whose subfolders you want to compare.');o.push(['-Directory','Folders only.']);o.push(['|','Passes each folder on.']);o.push(['ForEach-Object','Runs the block once for each folder.']);
+o.push(["{ [pscustomobject]@{ Folder=$_.Name; Size"+u+"=[math]::Round((Get-ChildItem $_.FullName -Recurse -File"+F+E+" | Measure-Object Length -Sum).Sum/1"+u+",2) } }","For each folder ($_), adds up the size of every file inside it and builds a row with the folder name and its size in "+u+"."]);
+o.push(['|','Passes the rows on.']);o.push(['Sort-Object','Sorts the rows.']);pv(o,'-Property','Size'+u,'Sorts by size.');o.push(['-Descending','Biggest first.']);return o}},
+{id:'net',cat:'Network',name:'Test a connection',desc:'Check that a computer or port is reachable. The cmdlet is Test-NetConnection.',fields:[T('h','Computer name','example.com'),T('port','Port (optional)','443')],
+build:v=>{const o=[['Test-NetConnection','Tests network connectivity. Alias: tnc.']];pv(o,'-ComputerName',v.h||'HOST','Who to test.');if(v.port)pv(o,'-Port',v.port,'Tests this TCP port instead of a ping.');return o}},
+{id:'ping',cat:'Network',name:'Ping a computer',desc:'Send echo requests to see whether a computer answers and how fast. The cmdlet is Test-Connection; the classic ping.exe works too.',fields:[S('c','Use',[['Test-Connection','Test-Connection (PowerShell cmdlet)'],['ping','ping.exe (classic Windows command)']]),T('h','Computer name or IP address','example.com','example.com'),T('n','Number of pings (optional)','4','4'),C('t','Keep pinging until Ctrl+C (-Repeat, PowerShell 7; -t for ping.exe)'),C('q','Only answer True or False (-Quiet, cmdlet only)'),C('v4','Use IPv4 only')],
+build:v=>{const h=v.h||'HOST';if(v.c==='ping'){const o=[['ping','The classic Windows ping program. It prints a reply line for each echo.']];if(v.t)o.push(['-t','Keeps pinging until you press Ctrl+C.']);else if(v.n)o.push(['-n '+v.n,'Sends this many echo requests. The default is 4.']);sw(o,v.v4,'-4','Forces IPv4.');o.push([q(h),'The computer to ping.']);return o}
+const o=[['Test-Connection','Sends ICMP echo requests (pings). Works in Windows PowerShell and PowerShell 7.']];pv(o,'-ComputerName',h,'The computer to ping. PowerShell 7 also calls this -TargetName.');if(v.t)o.push(['-Repeat','Keeps pinging until you press Ctrl+C. PowerShell 7 and later.']);else if(v.n)pv(o,'-Count',v.n,'How many pings to send. The default is 4.');sw(o,v.q,'-Quiet','Returns just True if any ping got a reply, otherwise False. Handy in scripts.');sw(o,v.v4,'-IPv4','Forces IPv4. PowerShell 7 and later.');return o},
+warn_if:v=>v.c==='Test-Connection'&&v.t&&v.q?'-Repeat and -Quiet do not go together; drop one of them.':''},
+{id:'trace',cat:'Network',name:'Trace route',desc:'Show each router (hop) that packets pass through on the way to a computer. Uses Test-NetConnection -TraceRoute or the classic tracert.exe.',fields:[S('c','Use',[['Test-NetConnection','Test-NetConnection -TraceRoute (cmdlet)'],['tracert','tracert.exe (classic Windows command)']]),T('h','Computer name or IP address','example.com','example.com'),T('m','Maximum hops (optional)','30'),C('d','Do not look up router names (faster, tracert only)',1)],
+build:v=>{const h=v.h||'HOST';if(v.c==='tracert'){const o=[['tracert','The classic Windows trace route program. It lists every hop with three timings.']];sw(o,v.d,'-d','Shows IP addresses only, skipping slow name lookups.');if(v.m)o.push(['-h '+v.m,'Stops after this many hops. The default is 30.']);o.push([q(h),'The destination.']);return o}
+const o=[['Test-NetConnection','Tests network connectivity. Alias: tnc. Windows only.']];pv(o,'-ComputerName',h,'The destination.');o.push(['-TraceRoute','Lists the IP address of each hop on the way.']);if(v.m)pv(o,'-Hops',v.m,'Stops after this many hops. The default is 30.');return o},
+warn_if:v=>'A trace can take up to a minute, especially when routers do not answer (they show as * or 0.0.0.0).'},
+{id:'arp',cat:'Network',name:'ARP table (neighbors)',desc:'See which IP addresses on your local network map to which hardware (MAC) addresses. The cmdlet is Get-NetNeighbor; the classic arp.exe works too.',fields:[S('c','Use',[['Get-NetNeighbor','Get-NetNeighbor (cmdlet)'],['arp','arp.exe (classic Windows command)']]),T('ip','Only this IP address (optional)','192.168.1.1'),C('v4','IPv4 entries only (cmdlet only)',1),C('r','Hide unreachable entries (cmdlet only)')],
+build:v=>{if(v.c==='arp'){const o=[['arp','The classic Windows ARP program.'],['-a','Shows the ARP cache: IP address, physical (MAC) address and type.']];if(v.ip)o.push([q(v.ip),'Shows only the entry for this IP address.']);return o}
+const o=[['Get-NetNeighbor','Lists the neighbor cache: the ARP table for IPv4 and neighbor discovery for IPv6. Windows only.']];if(v.ip)pv(o,'-IPAddress',v.ip,'Shows only this IP address.');if(v.v4)pv(o,'-AddressFamily','IPv4','IPv4 entries only, which is what people usually mean by the ARP table.');if(v.r){o.push(['|','Passes the entries on.']);o.push(['Where-Object','Keeps only items that pass a test.']);o.push(["{ $_.State -ne 'Unreachable' }","Drops entries whose State is Unreachable."])}return o}},
+{id:'web',cat:'Network',name:'Call a web address',desc:'Download a page or call an API. The cmdlets are Invoke-WebRequest and Invoke-RestMethod.',fields:[S('c','Command',[['Invoke-WebRequest','Invoke-WebRequest (page and headers)'],['Invoke-RestMethod','Invoke-RestMethod (parsed API data)']]),T('u','URL','https://api.example.com/items'),S('m','Method',[['Get','GET'],['Post','POST'],['Put','PUT'],['Delete','DELETE']]),T('b','Body (optional)',''),T('o','Save to file (optional)','')],
+build:v=>{const o=[[v.c,v.c==='Invoke-WebRequest'?'Fetches a web page. Aliases: iwr, curl, wget.':'Calls an API and turns JSON into objects. Alias: irm.']];pv(o,'-Uri',v.u||'URL','The address.');if(v.m!=='Get')pv(o,'-Method',v.m,'The HTTP method.');if(v.b)pv(o,'-Body',v.b,'Data to send.');if(v.o)pv(o,'-OutFile',v.o,'Saves the response to this file.');return o}},
+{id:'zip',cat:'Archives',name:'Zip and unzip',desc:'Make a .zip file or extract one. The cmdlets are Compress-Archive and Expand-Archive.',fields:[S('a','Action',[['Compress-Archive','Make a .zip'],['Expand-Archive','Unzip']]),T('s','Source','project'),T('d','Destination','project.zip'),C('f','Overwrite if it exists')],
+build:v=>{const o=[[v.a,v.a==='Compress-Archive'?'Packs files into a .zip file.':'Extracts a .zip file.']];pv(o,'-Path',v.s||'SOURCE',v.a==='Compress-Archive'?'What to zip.':'The .zip file.');pv(o,'-DestinationPath',v.d||'DEST',v.a==='Compress-Archive'?'The .zip file to create.':'The folder to extract into.');sw(o,v.f,'-Force','Overwrites existing output.');return o}},
+{id:'exp',cat:'Output',name:'Save results to a file',desc:'Send a command\u2019s results to a CSV, JSON or text file using the pipeline.',fields:[S('s','Results of',[['Get-Process','Processes'],['Get-Service','Services'],['Get-ChildItem','Files in this folder']]),S('f','Save as',[['csv','CSV'],['json','JSON'],['txt','Plain text']]),T('p','File','output.csv','output.csv')],
+build:v=>{const o=[[v.s,'Produces the results to save.'],['|','Passes the results on.']];if(v.f==='csv'){o.push(['Export-Csv','Writes results as a CSV file.']);pv(o,'-Path',v.p||'FILE','The file to write.')}else{if(v.f==='json'){o.push(['ConvertTo-Json','Turns results into JSON text.']);o.push(['|','Passes the text on.'])}o.push(['Out-File','Writes text to a file.']);pv(o,'-FilePath',v.p||'FILE','The file to write.')}return o}},
+{id:'help',cat:'Help',name:'Get help or find commands',desc:'Read documentation or search for cmdlets. Uses Get-Help and Get-Command.',fields:[S('a','Use',[['Get-Help','Get-Help (read the docs)'],['Get-Command','Get-Command (find commands)']]),T('t','Name or wildcard','Get-Process'),S('m','Help view (Get-Help only)',[['','Summary'],['-Examples','Examples'],['-Full','Everything']],'-Examples')],
+build:v=>{const o=[[v.a,v.a==='Get-Help'?'Shows documentation. Alias: help, man.':'Lists commands that match a name. Wildcards like *service* work.'],[q(v.t||'NAME'),'The command or pattern.']];if(v.a==='Get-Help'&&v.m)o.push([v.m,v.m==='-Examples'?'Shows example uses.':'Shows full details, including every parameter.']);return o}}
+];
+const vals={};G.forEach(g=>{vals[g.id]={};g.fields.forEach(f=>vals[g.id][f.id]=f.def)});
+let cur=G[0],sudo=false;
+const $=id=>document.getElementById(id);
+function mk(tag,props,kids){const e=document.createElement(tag);Object.assign(e,props||{});(kids||[]).forEach(k=>e.append(k));return e}
+function list(){const box=$('list'),term=$('q').value.toLowerCase();box.textContent='';let last='';
+G.filter(g=>(g.name+g.cat+g.desc).toLowerCase().includes(term)).forEach(g=>{if(g.cat!==last){last=g.cat;box.append(mk('div',{className:'cat',textContent:g.cat}))}
+const b=mk('button',{className:'tool',type:'button',textContent:g.name});b.setAttribute('aria-current',g===cur);b.onclick=()=>{cur=g;list();form();render()};box.append(b)});
+if(!box.children.length)box.append(mk('div',{className:'empty',textContent:'No task matches that search.'}))}
+function form(){$('title').textContent=cur.name;$('desc').textContent=cur.desc;const box=$('fields');box.textContent='';
+cur.fields.forEach(f=>{const v=vals[cur.id];let el;
+if(f.t==='check'){el=mk('input',{type:'checkbox',checked:v[f.id]});el.onchange=()=>{v[f.id]=el.checked;render()};box.append(mk('label',{className:'c'},[el,f.label]))}
+else{if(f.t==='select'){el=mk('select');f.opts.forEach(o=>el.append(mk('option',{value:o[0],textContent:o[1]})));el.value=v[f.id]}else{el=mk('input',{type:'text',placeholder:f.ph,value:v[f.id],spellcheck:false,autocapitalize:'off',autocomplete:'off'})}
+el.oninput=el.onchange=()=>{v[f.id]=el.value;render()};f._el=el;const kids=[f.label,el];if(f.note)kids.push(mk('span',{className:'fnote',textContent:f.note}));const lb=mk('label',{className:'f'},kids);f._lb=lb;box.append(lb)}})}
+function render(){const v=vals[cur.id];cur.fields.forEach(f=>{if(f.when&&f._el){const on=f.when(v);f._el.disabled=!on;f._lb&&f._lb.classList.toggle('off',!on)}});const parts=cur.build(v);const cmd=$('cmd');cmd.textContent='';
+if(sudo)cmd.append(mk('span',{className:'p1',textContent:'sudo '}));
+cmd.append(mk('span',{className:'ps',textContent:'PS> '}));
+parts.forEach((p,i)=>{if(p[2])return;if(p[0]==='|'){cmd.append(mk('span',{className:'ps',textContent:'| '}));return}cmd.append(mk('span',{className:'p'+(i%5),textContent:p[0]+' '}))});
+const lg=$('legend');lg.textContent='';if(sudo)lg.append(mk('li',{},[mk('code',{textContent:'sudo'}),mk('span',{textContent:'Runs the command with administrator rights.'})]));
+parts.forEach(p=>lg.append(mk('li',{},[mk('code',{textContent:p[0]}),mk('span',{textContent:p[1]})])));
+const w=cur.warn||(cur.warn_if&&cur.warn_if(v));$('warn').textContent='';if(w)$('warn').append(mk('div',{className:'warn',textContent:w}))}
+function plain(){return $('cmd').textContent.replace(/^(sudo )?PS> /,'$1').replace(/\s+$/,'')}
+$('copy').onclick=async()=>{const t=plain();try{await navigator.clipboard.writeText(t)}catch(e){const a=mk('textarea',{value:t});document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
+const b=$('copy');b.textContent='Copied';setTimeout(()=>b.textContent='Copy command',1400)};
+$('sudo').onchange=e=>{sudo=e.target.checked;render()};
+$('q').oninput=list;
+list();form();render();
+
+/* ---------- Practice ---------- */
+const X=(n,...al)=>[x=>[n,...al].some(a=>x.l[0]===a.toLowerCase()),'Start with the '+n+' cmdlet.'];
+const PV=(p,re,m)=>[x=>{const i=x.l.indexOf('-'+p.toLowerCase());return i>-1&&re.test(x.t[i+1]||'')},m];
+const SWt=(p,m)=>[x=>x.l.includes('-'+p.toLowerCase()),m];
+const H=(re,m)=>[x=>x.t.some(a=>re.test(a)),m];
+const GCI=['Get-ChildItem','gci','ls','dir'],GC=['Get-Content','gc','cat','type'];
+const P=[
+{lv:'Beginner',g:'gci',q:'List all files in C:\\Logs, including hidden ones.',hint:'Get-ChildItem has a switch for hidden items.',ans:'Get-ChildItem -Path C:\\Logs -Force',ck:[X(...GCI),SWt('Force','Hidden items need -Force.'),H(/^c:\\logs\\?$/i,'Point at C:\\Logs.')]},
+{lv:'Beginner',g:'new',q:'Create a new folder named Reports.',hint:'New-Item needs to know the item type.',ans:'New-Item -ItemType Directory -Name Reports',ck:[X('New-Item','ni'),PV('ItemType',/^directory$/i,'Set -ItemType Directory.'),H(/reports$/i,'Name it Reports.')]},
+{lv:'Beginner',g:'cp',q:'Copy report.txt into the Backup folder.',hint:'Copy-Item takes a path and a destination.',ans:'Copy-Item -Path report.txt -Destination Backup',ck:[X('Copy-Item','cp','copy','cpi'),H(/^report\.txt$/i,'Name the source, report.txt.'),H(/^backup\\?$/i,'Name the destination, Backup.')]},
+{lv:'Beginner',g:'gc',q:'Show the first 10 lines of server.log.',hint:'-TotalCount limits how many lines are read.',ans:'Get-Content -Path server.log -TotalCount 10',ck:[X(...GC),[x=>['-totalcount','-head','-first'].some(p=>{const i=x.l.indexOf(p);return i>-1&&x.t[i+1]==='10'}),'Use -TotalCount 10.'],H(/^server\.log$/i,'Finish with the file, server.log.')]},
+{lv:'Intermediate',g:'gc',q:'Show the last 20 lines of server.log and keep watching for new ones.',hint:'One parameter takes a count, one is a switch.',ans:'Get-Content -Path server.log -Tail 20 -Wait',ck:[X(...GC),PV('Tail',/^20$/,'Use -Tail 20.'),SWt('Wait','Add -Wait to keep watching.'),H(/^server\.log$/i,'Name the file, server.log.')]},
+{lv:'Intermediate',g:'rm',q:'Preview, without deleting anything, removing the folder Temp and everything in it.',hint:'Two switches: one for contents, one for preview.',ans:'Remove-Item -Path Temp -Recurse -WhatIf',ck:[X('Remove-Item','ri','rm','del','erase','rmdir'),SWt('Recurse','Add -Recurse for the folder contents.'),SWt('WhatIf','Add -WhatIf so nothing is deleted.'),H(/^temp\\?$/i,'Name the folder, Temp.')]},
+{lv:'Intermediate',g:'sls',q:'Find lines containing error in app.log, matching case exactly.',hint:'Select-String ignores case unless you ask.',ans:'Select-String -Path app.log -Pattern error -CaseSensitive',ck:[X('Select-String','sls'),SWt('CaseSensitive','Add -CaseSensitive.'),H(/^error$/i,'Search for error.'),H(/^app\.log$/i,'Search in app.log.')]},
+{lv:'Intermediate',g:'stp',q:'Stop every process named notepad.',hint:'Stop-Process can find processes by name.',ans:'Stop-Process -Name notepad',ck:[X('Stop-Process','spps','kill'),PV('Name',/^notepad$/i,'Use -Name notepad.')]},
+{lv:'Intermediate',g:'gp',q:'Show the 5 processes using the most CPU.',hint:'Chain three cmdlets with pipes: list, sort, first 5.',ans:'Get-Process | Sort-Object -Property CPU -Descending | Select-Object -First 5',ck:[X('Get-Process','gps','ps'),[x=>/\|\s*(sort-object|sort)\b[^|]*\bcpu\b/i.test(x.c)&&/-desc/i.test(x.c),'Pipe into Sort-Object by CPU, with -Descending.'],[x=>/\|\s*(select-object|select)\b[^|]*-first\s+5\b/i.test(x.c),'Finish with Select-Object -First 5.']]},
+{lv:'Advanced',g:'big',q:'Find files larger than 100 MB under C:\\Data, including subfolders.',hint:'List with -Recurse, then filter with Where-Object on .Length.',ans:'Get-ChildItem -Path C:\\Data -Recurse -File | Where-Object { $_.Length -gt 100MB }',ck:[X(...GCI),SWt('Recurse','Add -Recurse to include subfolders.'),[x=>/\|\s*(where-object|where|\?)\b/i.test(x.c),'Pipe into Where-Object.'],[x=>/\$_\.length\s+-gt\s+100mb/i.test(x.c),'Filter with { $_.Length -gt 100MB }.']]},
+{lv:'Advanced',g:'exp',q:'Save the list of services to services.csv.',hint:'Pipe the services into a cmdlet that writes CSV.',ans:'Get-Service | Export-Csv -Path services.csv',ck:[X('Get-Service','gsv'),[x=>/\|\s*export-csv\b/i.test(x.c),'Pipe into Export-Csv.'],H(/^services\.csv$/i,'Name the file services.csv.')]},
+{lv:'Advanced',g:'web',q:'Download https://example.com/file.zip and save it as file.zip.',hint:'Invoke-WebRequest can write straight to a file.',ans:'Invoke-WebRequest -Uri https://example.com/file.zip -OutFile file.zip',ck:[X('Invoke-WebRequest','iwr','curl','wget'),H(/^https:\/\/example\.com\/file\.zip$/i,'Use the URL https://example.com/file.zip.'),PV('OutFile',/^file\.zip$/i,'Save it with -OutFile file.zip.')]},
+{lv:'Beginner',g:'cd',q:'Go to C:\\Windows\\Logs using an absolute path.',hint:'An absolute path starts with a drive letter.',ans:'Set-Location C:\\Windows\\Logs',ck:[X('Set-Location','cd','sl','chdir'),H(/^c:\\windows\\logs\\?$/i,'Use the full path C:\\Windows\\Logs.')]},
+{lv:'Beginner',g:'cd',q:'You are in C:\\Users\\alice. Go into the Projects folder using a relative path.',hint:'A relative path has no drive letter.',ans:'cd Projects',ck:[X('Set-Location','cd','sl','chdir'),[x=>['projects','projects\\','.\\projects','.\\projects\\','projects/','./projects'].includes((x.l[x.l.length-1]||'')),'Use a relative path: just the folder name, with no drive letter.']]},
+{lv:'Beginner',g:'cd',q:'Go up one level, to the parent folder.',hint:'Two dots mean the parent folder.',ans:'cd ..',ck:[X('Set-Location','cd','sl','chdir'),[x=>['..','..\\','../'].includes(x.t[x.t.length-1]),'Use .. for the parent folder.']]},
+{lv:'Intermediate',g:'cd',q:'You are in C:\\Users\\alice\\Projects\\App. Go to C:\\Users\\alice\\notes using a relative path.',hint:'Climb two levels, then go into notes.',ans:'cd ..\\..\\notes',ck:[X('Set-Location','cd','sl','chdir'),[x=>/^\.\.[\\/]\.\.[\\/]notes[\\/]?$/i.test(x.t[x.t.length-1]||''),'Climb two levels with ..\\.. and then go into notes: ..\\..\\notes.']]},
+{lv:'Intermediate',g:'cd',q:'Go to your home folder.',hint:'There is a one-character shortcut for home.',ans:'cd ~',ck:[X('Set-Location','cd','sl','chdir'),[x=>['~','~\\','~/','$home','$env:userprofile'].includes(x.l[x.l.length-1]||''),'Use ~ for your home folder.']]},
+{lv:'Advanced',g:'cd',q:'Switch to the root of the D: drive.',hint:'Give the drive letter, a colon and a backslash.',ans:'Set-Location D:\\',ck:[X('Set-Location','cd','sl','chdir'),[x=>/^d:[\\/]?$/i.test(x.t[x.t.length-1]||''),'Use the drive letter, a colon and a backslash: D:\\']]}
+];
+const PS=(()=>{try{return new Set(JSON.parse(localStorage.getItem('psl-solved')||'[]'))}catch(e){return new Set()}})();
+const psave=()=>{try{localStorage.setItem('psl-solved',JSON.stringify([...PS]))}catch(e){}};
+const tok=s=>(s.match(/'[^']*'|"[^"]*"|\S+/g)||[]).map(a=>/^(['"]).*\1$/.test(a)?a.slice(1,-1):a);
+function analyse(s){const t=tok(s.replace(/\|/g,' | ').trim());return{t,l:t.map(a=>a.toLowerCase()),c:t.join(' ')}}
+let pi=0;
+function pgo(i){pi=i;renderP()}
+function renderP(){const b=$('pbox'),c=P[pi];b.textContent='';
+b.append(mk('div',{className:'d',textContent:'Solved '+PS.size+' of '+P.length+'. Type the command that does the job, then check it.',style:'color:var(--mute)'}));
+b.append(mk('div',{className:'pbar'},[mk('i',{style:'width:'+(PS.size/P.length*100)+'%'})]));
+const nav=mk('div',{className:'pnav'});P.forEach((p,i)=>{const n=mk('button',{type:'button',textContent:i+1,className:PS.has(i)?'done':'',title:p.lv});n.setAttribute('aria-current',i===pi);n.setAttribute('aria-label','Challenge '+(i+1)+(PS.has(i)?', solved':''));n.onclick=()=>pgo(i);nav.append(n)});b.append(nav);
+const inp=mk('input',{type:'text',placeholder:'type your command',spellcheck:false,autocapitalize:'off',autocomplete:'off'});inp.setAttribute('aria-label','Your command');
+const fb=mk('div',{className:'fb',hidden:true});fb.setAttribute('aria-live','polite');
+const show=(cls,nodes)=>{fb.hidden=false;fb.className='fb '+cls;fb.textContent='';nodes.forEach(n=>fb.append(n))};
+const check=()=>{const v=inp.value.trim();if(!v){show('no',['Type a command first.']);return}const x=analyse(v);const bad=c.ck.find(k=>!k[0](x));
+if(bad){show('no',['Not yet. '+bad[1]])}else{PS.add(pi);psave();show('ok',['Correct. A typical answer: ',mk('code',{textContent:c.ans})]);upd()}};
+const upd=()=>{const items=b.querySelectorAll('.pnav button');items.forEach((n,i)=>n.className=PS.has(i)?'done':'');b.firstChild.textContent='Solved '+PS.size+' of '+P.length+'. Type the command that does the job, then check it.';b.querySelector('.pbar i').style.width=(PS.size/P.length*100)+'%'};
+inp.onkeydown=e=>{if(e.key==='Enter')check()};
+const btn=(t,fn,cls)=>mk('button',{type:'button',textContent:t,className:cls||'',onclick:fn});
+const acts=mk('div',{className:'acts'},[btn('Check',check,'main'),btn('Hint',()=>show('no',['Hint: '+c.hint])),btn('Show answer',()=>show('no',['Answer: ',mk('code',{textContent:c.ans}),' (not counted as solved)'])),btn('Open in generator',()=>{cur=G.find(g=>g.id===c.g)||cur;showMode('build')})]);
+if(pi<P.length-1)acts.append(btn('Next challenge',()=>pgo(pi+1)));
+b.append(mk('div',{className:'card'},[mk('span',{className:'pill',textContent:c.lv}),mk('h2',{className:'pq',textContent:c.q}),mk('div',{className:'term'},[mk('span',{textContent:'PS>'}),inp]),acts,fb]));
+if(PS.size===P.length)b.append(mk('div',{className:'fb ok',textContent:'All challenges solved. Try the generator on something new.'}))}
+function showMode(m){$('build').hidden=m!=='build';$('practice').hidden=m!=='practice';$('quiz').hidden=m!=='quiz';$('tab-quiz').setAttribute('aria-selected',m==='quiz');$('tab-build').setAttribute('aria-selected',m==='build');$('tab-practice').setAttribute('aria-selected',m==='practice');if(m==='practice')renderP();else if(m==='quiz')renderQ();else{list();form();render()}}
+$('tab-build').onclick=()=>showMode('build');$('tab-practice').onclick=()=>showMode('practice');
+
+/* ---------- Build (scored test) ---------- */
+$('tab-quiz').onclick=()=>showMode('quiz');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SW=['-recurse','-force','-whatif','-confirm','-file','-directory','-wait','-descending','-casesensitive','-simplematch','-append'];
+const isP=t=>/^-[A-Za-z]/.test(t);
+const nf=a=>{if(a.includes('|')||a.includes(';'))return a.join(' ').toLowerCase();const u=[];for(let i=1;i<a.length;i++){const t=a[i];if(isP(t)&&!SW.includes(t.toLowerCase())&&i+1<a.length&&!isP(a[i+1])){u.push(t+' '+a[i+1]);i++}else u.push(t)}return a[0].toLowerCase()+'#'+u.map(s=>s.toLowerCase()).sort().join('|')};
+const qb=(t,fn,cls)=>mk('button',{type:'button',textContent:t,className:cls||'',onclick:fn});
+const QA=[
+{q:'List all files in C:\\Logs, including hidden ones.',exp:['Get-ChildItem','-Path','C:\\Logs','-Force'],x:['-Recurse','-Hidden']},
+{q:'Create a new folder named Reports.',exp:['New-Item','-ItemType','Directory','-Name','Reports'],x:['File','-Force']},
+{q:'Copy report.txt into Backup, overwriting if needed.',exp:['Copy-Item','-Path','report.txt','-Destination','Backup','-Force'],x:['-Recurse','-WhatIf']},
+{q:'Preview deleting the Temp folder and its contents.',exp:['Remove-Item','-Path','Temp','-Recurse','-WhatIf'],x:['-Force','-Confirm']},
+{q:'Show the last 20 lines of server.log and keep watching.',exp:['Get-Content','-Path','server.log','-Tail','20','-Wait'],x:['-TotalCount','-Raw']},
+{q:'Show the 5 processes using the most CPU.',exp:['Get-Process','|','Sort-Object','-Property','CPU','-Descending','|','Select-Object','-First','5'],x:['-Name','-Last']},
+{q:'Go to C:\\Windows\\Logs using an absolute path.',exp:['Set-Location','C:\\Windows\\Logs'],x:['..','~']},
+{q:'Go to your home folder, then list its files.',exp:['Set-Location','~',';','Get-ChildItem'],x:['..','-Recurse']},
+{q:'Go up two levels.',exp:['Set-Location','..\\..'],x:['..','\\']},
+{q:'Go to the root of the current drive.',exp:['Set-Location','\\'],x:['~','..']}
+];
+const QM=[
+{c:'Get-ChildItem -Recurse -File',r:'Lists every file in this folder and its subfolders',w:['Lists only the folders','Deletes all files recursively','Shows hidden files only']},
+{c:'Remove-Item Temp -Recurse -WhatIf',r:'Shows what would be deleted, without deleting anything',w:['Deletes Temp and its contents','Moves Temp to the Recycle Bin','Asks before each deletion']},
+{c:'Get-Process | Where-Object { $_.CPU -gt 100 }',r:'Lists only processes that have used over 100 seconds of CPU',w:['Stops processes using over 100% CPU','Shows the 100 busiest processes','Sorts processes by CPU']},
+{c:'Select-String -Path *.log -Pattern error',r:'Finds lines containing error in every .log file',w:['Deletes lines containing error','Counts the .log files','Lists the names of all .log files']},
+{c:'Get-Content app.log -Tail 5',r:'Shows the last 5 lines of the file',w:['Shows the first 5 lines','Deletes the last 5 lines','Copies the file 5 times']},
+{c:'Get-Service | Export-Csv services.csv',r:'Saves the list of services to a CSV file',w:['Starts every service','Imports services from a CSV file','Prints the services as JSON']},
+{c:'Test-NetConnection example.com -Port 443',r:'Checks whether port 443 on example.com is reachable',w:['Opens port 443 on this computer','Downloads the page from example.com','Pings example.com 443 times']},
+{c:'Get-Help Get-Process -Examples',r:'Shows example uses of the Get-Process cmdlet',w:['Starts a process named Get-Process','Lists all running processes','Downloads the help files']},
+{c:'Set-Location ..\\..',r:'Goes up two levels',w:['Goes into a folder named ..','Goes to the root of the drive','Goes back to the previous location']},
+{c:'cd \\',r:'Goes to the root of the current drive',w:['Goes to a folder named backslash','Goes to your home folder','Goes back to the previous location']},
+{c:'Set-Location D:\\Data',r:'Goes to D:\\Data, an absolute path that works from anywhere',w:['Goes to a Data folder inside the current folder','Copies D:\\Data to the current folder','Switches drives but stays in the same folder']},
+{c:'cd Projects\\App',r:'Goes into Projects\\App, a relative path from the current folder',w:['Goes to C:\\Projects\\App from the root','Creates the folders Projects\\App','Goes to Projects\\App from any location']},
+{c:'Get-Location',r:'Prints your current location (alias pwd)',w:['Changes to your home folder','Lists the files in the folder','Shows the previous location']}
+];
+const KN={a:'Assemble the command',t:'Type the command',m:'Explain the command'};
+const bestQ=()=>{try{return +localStorage.getItem('psl-best')||0}catch(e){return 0}};
+let Z=null;
+function startQ(){Z={qs:shuf([...shuf(QA).slice(0,4).map(o=>({k:'a',max:10,...o})),...shuf(P).slice(0,3).map(p=>({k:'t',max:15,q:p.q,ans:p.ans,ck:p.ck})),...shuf(QM).slice(0,3).map(o=>({k:'m',max:10,q:'What does this command do?',...o}))]),i:0,pts:0,bonus:0,streak:0,res:[]};renderQ()}
+function renderQ(){const b=$('qbox');b.textContent='';
+if(!Z){const bs=bestQ();b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Test what you know'}),mk('p',{className:'d',textContent:'Ten questions drawn from the generator and the practice challenges: assemble commands from parts, type them from scratch, and explain what a command does.'}),mk('ul',{className:'miss'},[mk('li',{textContent:'Full points for a first-try answer; half points for a second try on assemble and type questions.'}),mk('li',{textContent:'Each correct first try in a row adds a streak bonus.'}),mk('li',{textContent:bs?'Your best score: '+bs+'%.':'No score yet. Set the first one.'})]),mk('div',{className:'acts'},[qb('Start test',startQ,'main')])]));return}
+if(Z.i>=Z.qs.length)return resultsQ(b);
+const q=Z.qs[Z.i];let tries=1,locked=false;
+b.append(mk('div',{className:'stats'},[mk('span',{innerHTML:'Question <b>'+(Z.i+1)+'</b> of '+Z.qs.length}),mk('span',{innerHTML:'Score <b>'+(Z.pts+Z.bonus)+'</b>'}),mk('span',{innerHTML:'Streak <b>'+Z.streak+'</b>'})]));
+b.append(mk('div',{className:'pbar'},[mk('i',{style:'width:'+(Z.i/Z.qs.length*100)+'%'})]));
+const fb=mk('div',{className:'fb',hidden:true});fb.setAttribute('aria-live','polite');
+const acts=mk('div',{className:'acts'});const body=mk('div');
+const card=mk('div',{className:'card'},[mk('span',{className:'pill',textContent:KN[q.k]+' ('+q.max+' points)'}),mk('h2',{className:'pq',textContent:q.q}),body,acts,fb]);
+const show=(cls,nodes)=>{fb.hidden=false;fb.className='fb '+cls;fb.textContent='';nodes.forEach(n=>fb.append(n))};
+const at=q.k==='a'?q.exp.join(' '):q.k==='t'?q.ans:q.r;
+const done=(ok,tr)=>{locked=true;let pts=0,bn=0;if(ok){pts=tr===1?q.max:Math.round(q.max/2);if(tr===1){Z.streak++;bn=Math.min(10,(Z.streak-1)*2)}else Z.streak=0}else Z.streak=0;
+Z.pts+=pts;Z.bonus+=bn;Z.res.push({k:q.k,max:q.max,pts,q:q.k==='m'?q.c:q.q,at,ok});
+card.querySelectorAll('button,input').forEach(e=>e.disabled=true);acts.textContent='';acts.append(qb(Z.i<Z.qs.length-1?'Next question':'See results',()=>{Z.i++;renderQ()},'main'));
+show(ok?'ok':'no',[(ok?'Correct. +'+pts+(bn?' plus '+bn+' streak bonus':'')+'. ':'Not this time. ')+'Answer: ',mk('code',{textContent:at})]);const s=b.querySelector('.stats');s.children[1].innerHTML='Score <b>'+(Z.pts+Z.bonus)+'</b>';s.children[2].innerHTML='Streak <b>'+Z.streak+'</b>'};
+const wrong=m=>{if(tries<2){tries++;show('no',[m+' One more try for half points.'])}else done(false,2)};
+if(q.k==='m'){body.append(mk('div',{className:'term'},[mk('span',{textContent:'PS>'}),mk('code',{textContent:q.c,style:'color:var(--term-ink);padding:8px 4px;word-break:break-all'})]));const o=mk('div',{className:'opts'});shuf([q.r,...q.w]).forEach(t=>{const e=mk('button',{type:'button',className:'opt',textContent:t});e.onclick=()=>{if(locked)return;const ok=t===q.r;e.classList.add(ok?'right':'wrong');if(!ok)[...o.children].forEach(c=>{if(c.textContent===q.r)c.classList.add('right')});done(ok,1)};o.append(e)});body.append(o)}
+else if(q.k==='a'){const chips=shuf([...q.exp,...q.x].map((t,id)=>({t,id})));let sel=[];const tray=mk('div',{className:'tray'}),pool=mk('div',{className:'chips'});
+const draw=()=>{tray.textContent='';pool.textContent='';sel.forEach(c=>tray.append(mk('button',{type:'button',className:'chip',textContent:c.t,onclick:()=>{if(locked)return;sel=sel.filter(s=>s!==c);draw()}})));if(!sel.length)tray.append(mk('span',{textContent:'Tap the parts below, in order, to build the command',style:'color:#93a3b0;font-size:.9rem'}));chips.filter(c=>!sel.includes(c)).forEach(c=>pool.append(mk('button',{type:'button',className:'chip',textContent:c.t,onclick:()=>{if(locked)return;sel.push(c);draw()}})))};draw();body.append(tray,pool);
+acts.append(qb('Check',()=>{if(locked)return;if(!sel.length){show('no',['Add some parts first.']);return}nf(sel.map(c=>c.t))===nf(q.exp)?done(true,tries):wrong('Not quite. Check the order of the parts and look for an extra one.')},'main'),qb('Clear',()=>{if(locked)return;sel=[];draw()}))}
+else{const inp=mk('input',{type:'text',placeholder:'type your command',spellcheck:false,autocapitalize:'off',autocomplete:'off'});inp.setAttribute('aria-label','Your command');body.append(mk('div',{className:'term'},[mk('span',{textContent:'PS>'}),inp]));
+const chk=()=>{if(locked)return;const v=inp.value.trim();if(!v){show('no',['Type a command first.']);return}const bad=q.ck.find(k=>!k[0](analyse(v)));bad?wrong('Not yet. '+bad[1]):done(true,tries)};inp.onkeydown=e=>{if(e.key==='Enter')chk()};acts.append(qb('Check',chk,'main'));setTimeout(()=>inp.focus(),0)}
+b.append(card)}
+function resultsQ(b){const base=Z.qs.reduce((s,q)=>s+q.max,0),tot=Z.pts+Z.bonus,pct=Math.min(100,Math.round(tot/base*100)),prev=bestQ();
+let nb=false;if(pct>prev){nb=true;try{localStorage.setItem('psl-best',pct)}catch(e){}}
+const lab=pct>=90?'Expert':pct>=75?'Solid':pct>=55?'Getting there':'Keep practising';
+const br=mk('div',{className:'brk'});Object.keys(KN).forEach(k=>{const r=Z.res.filter(x=>x.k===k);br.append(mk('div',{},[KN[k],mk('b',{textContent:r.reduce((s,x)=>s+x.pts,0)+' of '+r.reduce((s,x)=>s+x.max,0)})]))});br.append(mk('div',{},['Streak bonus',mk('b',{textContent:'+'+Z.bonus})]));
+const miss=Z.res.filter(x=>!x.ok);const card=mk('div',{className:'card'},[mk('div',{className:'big',textContent:pct+'%'}),mk('h2',{textContent:lab+(nb?'. New best score!':'')}),mk('p',{className:'d',textContent:tot+' points out of '+base+' base points. Best so far: '+Math.max(pct,prev)+'%.'}),br]);
+if(miss.length){card.append(mk('h2',{textContent:'Review what you missed',style:'font-size:1.05rem'}));const ul=mk('ul',{className:'miss'});miss.forEach(m=>ul.append(mk('li',{},[m.q+' ',mk('br'),mk('code',{textContent:m.at})])));card.append(ul)}else card.append(mk('p',{textContent:'No misses. Every question was answered correctly.'}));
+card.append(mk('div',{className:'acts'},[qb('Play again',startQ,'main'),qb('Practice more',()=>showMode('practice')),qb('Back to generator',()=>showMode('build'))]));b.append(card)}
+
+/* ---------- Reset ---------- */
+const closeOv=()=>{$('ov').hidden=true;$('reset').focus()};
+$('reset').onclick=()=>{$('ov').hidden=false;$('rc').focus()};
+$('rc').onclick=closeOv;
+$('ov').onclick=e=>{if(e.target===$('ov'))closeOv()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+$('rok').onclick=()=>{PS.clear();try{localStorage.removeItem('psl-solved');localStorage.removeItem('psl-best')}catch(e){}
+Z=null;pi=0;G.forEach(g=>g.fields.forEach(f=>vals[g.id][f.id]=f.def));cur=G[0];sudo=false;$('sudo').checked=false;$('q').value='';
+$('ov').hidden=true;showMode('build');window.scrollTo(0,0)};
+
+/* ---------- Remember where you were ---------- */
+let mode='build';
+const mkq=r=>r.k==='a'?{k:'a',max:10,...QA[r.n]}:r.k==='t'?{k:'t',max:15,q:P[r.n].q,ans:P[r.n].ans,ck:P[r.n].ck}:{k:'m',max:10,q:'What does this command do?',...QM[r.n]};
+startQ=function(){const refs=shuf([...shuf(QA.map((_,n)=>n)).slice(0,4).map(n=>({k:'a',n})),...shuf(P.map((_,n)=>n)).slice(0,3).map(n=>({k:'t',n})),...shuf(QM.map((_,n)=>n)).slice(0,3).map(n=>({k:'m',n}))]);Z={refs,qs:refs.map(mkq),i:0,pts:0,bonus:0,streak:0,res:[]};renderQ()};
+const saveS=()=>{try{localStorage.setItem('psl-state',JSON.stringify({vals,cur:cur.id,sudo,mode,pi,Z:Z&&{refs:Z.refs,i:Z.i,pts:Z.pts,bonus:Z.bonus,streak:Z.streak,res:Z.res}}))}catch(e){}};
+const wrap=f=>(...a)=>{const r=f(...a);saveS();return r};
+render=wrap(render);renderP=wrap(renderP);renderQ=wrap(renderQ);
+const sm=showMode;showMode=m=>{mode=m;sm(m);saveS()};
+try{const s=JSON.parse(localStorage.getItem('psl-state')||'null');if(s){
+G.forEach(g=>{const sv=s.vals&&s.vals[g.id];if(sv)g.fields.forEach(f=>{if(f.id in sv&&typeof sv[f.id]===typeof f.def)vals[g.id][f.id]=sv[f.id]})});
+cur=G.find(g=>g.id===s.cur)||G[0];sudo=!!s.sudo;$('sudo').checked=sudo;
+if(Number.isInteger(s.pi)&&s.pi>=0&&s.pi<P.length)pi=s.pi;
+if(s.Z&&Array.isArray(s.Z.refs)&&s.Z.refs.length===10){Z={refs:s.Z.refs,qs:s.Z.refs.map(mkq),i:s.Z.i,pts:s.Z.pts,bonus:s.Z.bonus,streak:s.Z.streak,res:s.Z.res||[]}}
+showMode(['build','practice','quiz'].includes(s.mode)?s.mode:'build')}}catch(e){Z=null}
+
+/* ---------- Dark mode ---------- */
+const mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+const getT=()=>{try{const s=localStorage.getItem('psl-theme');if(s==='dark'||s==='light')return s}catch(e){}return mq&&mq.matches?'dark':'light'};
+const setT=(t,keep)=>{document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'Light mode':'Dark mode';$('theme').setAttribute('aria-pressed',String(t==='dark'));if(keep){try{localStorage.setItem('psl-theme',t)}catch(e){}}};
+setT(getT());
+$('theme').onclick=()=>setT(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+if(mq&&mq.addEventListener)mq.addEventListener('change',()=>{let s=null;try{s=localStorage.getItem('psl-theme')}catch(e){}if(!s)setT(getT())});
+
+/* ---------- Home warning ---------- */
+const closeHome=()=>{$('ov2').hidden=true;$('home').focus()};
+$('home').onclick=e=>{e.preventDefault();$('ov2').hidden=false;$('hc').focus()};
+$('hc').onclick=closeHome;
+$('hgo').onclick=()=>setTimeout(()=>{$('ov2').hidden=true},0);
+$('ov2').onclick=e=>{if(e.target===$('ov2'))closeHome()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov2').hidden)closeHome()});
+
+/* ---------- Paths ---------- */
+const sg=p=>p.split(/[\\\/]+/).filter(Boolean);
+const eq=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const parseW=p=>{p=p.trim();let m=/^([A-Za-z]):/.exec(p);if(m)return{root:m[1].toUpperCase()+':',segs:sg(p.slice(2))};if(/^[\\\/]{2}[^\\\/]/.test(p)){const s=sg(p);return{root:'\\\\'+s[0]+'\\'+(s[1]||'share'),segs:s.slice(2)}}return{root:'C:',segs:sg(p)}};
+const fmt=o=>o.root+'\\'+o.segs.join('\\');
+const relOf=(c,r)=>{if(!eq(c.root,r.root))return null;let i=0;while(i<c.segs.length&&i<r.segs.length&&eq(c.segs[i],r.segs[i]))i++;return[...Array(c.segs.length-i).fill('..'),...r.segs.slice(i)].join('\\')||'.'};
+function resolveP(cwdS,homeS,raw){let p=raw.trim().replace(/^(cd|sl|chdir|set-location)(\s+(-(literal)?path\s+)?|$)/i,'').trim().replace(/^(['"])(.*)\1$/,'$2');
+if(p==='-')return{special:true};if(p==='')p='~';const cwd=parseW(cwdS),home=parseW(homeS);let kind,st,intro;
+if(p[0]==='~'&&(p.length===1||/[\\\/]/.test(p[1]))){kind='Absolute (starts from your home folder)';st={root:home.root,segs:[...home.segs]};p=p.slice(1);intro='Your home folder: '+fmt(st)}
+else if(/^[A-Za-z]:/.test(p)){kind='Absolute (starts with a drive letter)';st={root:p[0].toUpperCase()+':',segs:[]};p=p.slice(2);intro='The drive root: '+fmt(st)}
+else if(/^[\\\/]{2}[^\\\/]/.test(p)){const o=parseW(p);kind='Absolute (a network path)';st={root:o.root,segs:[]};p=p.replace(/^[\\\/]{2}[^\\\/]+[\\\/]+[^\\\/]*/,'');intro='The share: '+o.root+'\\'}
+else if(/^[\\\/]/.test(p)){kind='Rooted (starts at the root of the current drive)';st={root:cwd.root,segs:[]};intro='The root of the current drive: '+fmt(st)}
+else{kind='Relative (starts from where you are)';st={root:cwd.root,segs:[...cwd.segs]};intro='Your current folder: '+fmt(st)}
+const steps=[['start',intro]];
+sg(p).forEach(s=>{if(s==='.')steps.push(['.','Means here, so nothing changes.']);else if(s==='..'){if(st.segs.length){st.segs.pop();steps.push(['..','Go up one level to '+fmt(st)])}else steps.push(['..','Already at the top, so you stay at '+fmt(st)])}else{st.segs.push(s);steps.push([s,'Go into it: '+fmt(st)])}});
+return{kind,res:fmt(st),steps,abs:!kind.startsWith('Rel'),rel:relOf(cwd,st)}}
+let pathUpd=null;
+function renderPaths(){if(pathUpd){pathUpd();return}const b=$('pathbox');
+const ex=(h,t,c)=>mk('div',{},[mk('b',{textContent:h}),mk('p',{className:'d',textContent:t,style:'margin:4px 0 8px;color:var(--mute)'}),mk('code',{textContent:c})]);
+const li=(c,t)=>mk('li',{},[mk('code',{textContent:c}),mk('span',{textContent:t})]);
+const tree=['C:\\','\u251c\u2500\u2500 Users','\u2502   \u2514\u2500\u2500 alice            (your home, written ~)','\u2502       \u251c\u2500\u2500 notes.txt','\u2502       \u2514\u2500\u2500 Projects','\u2502           \u2514\u2500\u2500 App','\u2514\u2500\u2500 Windows','    \u2514\u2500\u2500 Logs'].join('\n');
+b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Absolute and relative paths'}),mk('p',{className:'d',textContent:'A path is the address of a file or folder. PowerShell can write the same address in two ways.'}),
+mk('div',{className:'two'},[ex('Absolute','Starts with a drive letter such as C:\\, or with a network share such as \\\\server\\share. It means the same thing from every folder.','C:\\Users\\alice\\Projects\\App'),ex('Relative','Has no drive letter. It starts from your current location, which Get-Location (alias pwd) prints.','Projects\\App   (from C:\\Users\\alice)')]),
+mk('pre',{className:'tree mono',textContent:tree}),
+mk('h2',{textContent:'Shortcuts',style:'font-size:1.05rem;margin:16px 0 8px'}),
+mk('ul',{className:'legend'},[li('C:\\','The root of the C drive. Other drives work the same way.'),li('\\','The root of the current drive.'),li('~','Your home folder, for example C:\\Users\\alice.'),li('.','The current folder.'),li('..','The parent folder, one level up.'),li('-','The previous location (PowerShell 7 and later).')]),
+mk('h2',{textContent:'Good to know',style:'font-size:1.05rem;margin:16px 0 4px'}),
+mk('ul',{className:'miss'},[mk('li',{textContent:'PowerShell accepts both \\ and / as separators, and ignores upper and lower case in paths.'}),mk('li',{textContent:'Put paths that contain spaces in quotes, for example \'C:\\Program Files\'.'}),mk('li',{textContent:'A relative path cannot switch drives. To reach another drive, use its full path or Set-Location D:\\.'}),mk('li',{textContent:'Use absolute paths in scripts, where the current folder is not guaranteed. Use relative paths for quick work inside a project.'})])]));
+const mi=v=>mk('input',{type:'text',value:v,spellcheck:false,autocapitalize:'off',autocomplete:'off'});
+const cw=mi('C:\\Users\\alice\\Projects'),hm=mi('C:\\Users\\alice'),pt=mi('..\\notes.txt');
+const out=mk('div'),chips=mk('div',{className:'chips'});
+['..\\notes.txt','.\\App','~\\Projects','C:\\Windows\\Logs','..\\..\\..\\Windows\\Logs','\\Windows','D:\\Data','..','-'].forEach(e=>chips.append(mk('button',{type:'button',className:'chip',textContent:e,onclick:()=>{pt.value=e;pathUpd()}})));
+pathUpd=()=>{const r=resolveP(cw.value,hm.value,pt.value);out.textContent='';
+if(r.special){out.append(mk('div',{className:'fb no',textContent:'A dash means the previous location. PowerShell 7 remembers it, so it depends on where you were before and cannot be worked out from here. Windows PowerShell 5.1 does not support it.'}));return}
+const other=r.abs?(r.rel===null?['A relative path cannot reach this place because it is on a different drive.']:['The same place written relative to where you are: ',mk('code',{textContent:r.rel})]):['The same place written as a full path: ',mk('code',{textContent:r.res})];
+out.append(mk('div',{className:'fb ok'},[mk('b',{textContent:r.kind}),mk('br'),'Leads to: ',mk('code',{textContent:r.res}),mk('br'),...other]));
+const ul=mk('ul',{className:'legend',style:'margin-top:14px'});r.steps.forEach(s=>ul.append(li(s[0],s[1])));out.append(ul)};
+[cw,hm,pt].forEach(e=>e.oninput=()=>pathUpd());
+b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Try it: where does this path lead?'}),mk('p',{className:'d',textContent:'Set where you are, type a path or a cd command, and see how it is worked out step by step.'}),
+mk('div',{className:'pgrid'},[mk('label',{className:'f'},['You are in',cw]),mk('label',{className:'f'},['Your home folder',hm]),mk('label',{className:'f'},['Path or cd command',pt])]),chips,out]));pathUpd()}
+$('tab-paths').onclick=()=>showMode('paths');
+const sm3=showMode;showMode=m=>{sm3(m);$('paths').hidden=m!=='paths';$('tab-paths').setAttribute('aria-selected',String(m==='paths'));if(m==='paths')renderPaths()};
+</script>
+</body>
+</html>
